@@ -1,0 +1,31 @@
+name: Keepalive
+
+# GitHub disables scheduled workflows in a public repo after 60 days with no repository
+# activity, and a cron-job.org dispatch does not count as activity. On 2026-10-12 and 10-13
+# that turned off daily-check, holdings-sync, tidal-sync and trades-sync (last push was
+# 2026-08-11), and the 10-13 daily-check dispatch failed with 422. One empty commit on the
+# 1st of each month keeps the repo active.
+on:
+  schedule:
+    - cron: '17 12 1 * *'
+
+  # Allow manual trigger from GitHub UI
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Empty commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keepalive $(date -u +%Y-%m-%d)"
+          git push
