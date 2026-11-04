@@ -238,12 +238,14 @@ async function runDailyCheck(): Promise<void> {
     };
   }
 
-  // Helper to get report date string. Used to compare against todayStr /
-  // day1Str / etc which are all formatNYDate-rendered, so this MUST also
-  // render in America/New_York or the equality checks fail across UTC
-  // midnight.
+  // Helper to get report date string, compared against todayStr / day1Str /
+  // etc (formatNYDate-rendered instants). A report date is a calendar date
+  // with no time: sheets.ts parseDate builds it at runner-local midnight, so
+  // render it in the runner's zone, the zone it was parsed in. Rendering it
+  // in America/New_York on a UTC runner (GHA) gave the previous day and put
+  // every report one day early in the sections (bug from f53682a, 2026-05-08).
   function getReportDateStr(report: EarningsReport): string {
-    return formatNYDate(report.reportDate);
+    return format(report.reportDate, 'yyyy-MM-dd');
   }
 
   // Separate reports into holdings vs watchlist
